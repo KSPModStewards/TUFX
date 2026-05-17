@@ -16,9 +16,23 @@
   <ItemGroup>
     <KSPVersionFile Include="$(RepoRootPath)\GameData\TUFX\TUFX.version">
       <Destination>$(RepoRootPath)\GameData\TUFX\TUFX.version</Destination>
+      <KSP_Version>1.12.5</KSP_Version>
       <KSP_Version_Min>1.12.3</KSP_Version_Min>
+      <KSP_Version_Max>1.12.99</KSP_Version_Max>
     </KSPVersionFile>
   </ItemGroup>
+  <Target Name="FixKSPVersionMaxString" AfterTargets="GenerateKSPVersionFile">
+    <ReadLinesFromFile File="$(RepoRootPath)\GameData\TUFX\TUFX.version">
+      <Output TaskParameter="Lines" ItemName="_TUFXVersionJsonLines" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_TUFXVersionJson>@(_TUFXVersionJsonLines, '%0a')</_TUFXVersionJson>
+    </PropertyGroup>
+    <JsonPoke Content="$(_TUFXVersionJson)" Query="$.KSP_VERSION_MAX" RawValue="'1.12.99'">
+      <Output TaskParameter="Content" PropertyName="_TUFXVersionJson" />
+    </JsonPoke>
+    <WriteLinesToFile File="$(RepoRootPath)\GameData\TUFX\TUFX.version" Lines="$(_TUFXVersionJson)" Overwrite="true" />
+  </Target>
   <ItemGroup>
     <Reference Include="ClickThroughBlocker">
       <HintPath>$(KSPRoot)\GameData\000_ClickThroughBlocker\Plugins\ClickThroughBlocker.dll</HintPath>
